@@ -1,59 +1,224 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+HR System API
+Tornet Company Assignment Version-1
+A Laravel-based HR Management System REST API built for torNET Company.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Requirements
 
-## About Laravel
+- PHP 8.2+
+- Composer
+- MySQL
+- Laravel 11
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Installation
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. Clone the repository
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+git clone https://github.com/Nyazdeveloper/hr-system-tornet.git
+cd hr-system-tornet
 
-## Learning Laravel
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+2. Install dependencies
+composer install
+cp .env.example .env
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-## Laravel Sponsors
+4. Generate application key
+php artisan key:generate
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+5. Configure your database
+Open  .env and set your database credentials:
+env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=hr_system
+DB_USERNAME=root
+DB_PASSWORD=
 
-### Premium Partners
+6. Run migrations and seed fake data
+php artisan migrate:fresh --seed
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+7. Configure mail
+MAIL_MAILER=log
 
-## Contributing
+8. Start the server
+php artisan serve
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The API will be available at http://127.0.0.1:8000
 
-## Code of Conduct
+Running Tests
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Create a test database first:
 
-## Security Vulnerabilities
+CREATE DATABASE hr_system_test;
+or 
+use hr_system <Your Actual Database>
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-## License
+Create .env.testing:
+env
+APP_ENV=testing
+APP_KEY=base64:YOUR_KEY_HERE
+DB_DATABASE=hr_system_test
+DB_USERNAME=root
+DB_PASSWORD=
+MAIL_MAILER=log
+CACHE_STORE=array
+SESSION_DRIVER=array
+QUEUE_CONNECTION=sync
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+Run tests:
+php artisan test
+API Endpoints
+
+Authentication
+Method  Endpoint           Description 
+---------------------------------------------------------
+POST    `/api/v1/register`  Register a new user 
+POST    `/api/v1/login`     Login and get token 
+POST    `/api/v1/logout`    Logout (requires auth) 
+
+Employees
+Method  Endpoint                        Description 
+-------------------------------------------------------
+GET     `/api/v1/employees`             List all employees 
+GET     `/api/v1/employees?name=john`   Search by name 
+GET     `/api/v1/employees?salary=5000` Search by salary 
+POST    `/api/v1/employees`             Create employee 
+GET     `/api/v1/employees/{id}`        Show employee 
+PUT     `/api/v1/employees/{id}`        Update employee
+DELETE  `/api/v1/employees/{id}`        Delete employee
+GET     `/api/v1/employees/{id}/hierarchy`Get manager chain (names) 
+GET     `/api/v1/employees/{id}/hierarchy-with-salary` Get manager chain (names + salaries) 
+GET     `/api/v1/employees/no-salary-change/{months}`  Employees without salary change 
+GET     `/api/v1/employees/export`       Export employees as CSV 
+POST    `/api/v1/employees/import`       Import employees from CSV 
+
+Positions
+Method  Endpoint                  Description 
+-------------------------------------------------------------------------------
+GET     `/api/v1/positions`       List all positions
+POST    `/api/v1/positions`       Create position
+GET     `/api/v1/positions/{id}`  Show position
+PUT     `/api/v1/positions/{id}`  Update position
+DELETE  `/api/v1/positions/{id}`  Delete position
+
+Authentication
+
+All endpoints except `register` and `login` require a Bearer token:
+Authorization: Bearer YOUR_TOKEN_HERE
+Rate Limiting
+
+- Auth endpoints: 5 requests per minute
+- All other endpoints: 10 requests per minute
+Artisan Commands
+
+Delete employee logs older than 1 month
+php artisan logs:delete-old
+
+Remove all log files
+php artisan logs:remove-files
+
+Insert fake employees (with progress bar)
+php artisan employees:insert {count}
+
+Export database to SQL file
+php artisan db:export
+
+Export employees to JSON file
+php artisan employees:export-json
+
+Default Admin Credentials
+
+After seeding:
+- Email: admin@hr.com
+- Password: password123
+
+Testing
+
+Terminal Tests (Automated)
+
+Run all 30 automated tests:
+php artisan test
+
+Expected output:
+PASS  Tests\Feature\AuthTest
+✓ user can register
+✓ user can login
+✓ login fails with wrong password
+✓ user can logout
+✓ register requires email
+
+PASS  Tests\Feature\EmployeeTest
+✓ can list employees
+✓ can create employee
+✓ cannot create second founder
+✓ cannot create non founder without manager
+✓ can show employee
+✓ can update employee
+✓ can delete employee
+✓ cannot delete employee with subordinates
+✓ salary change creates history
+✓ salary change sends email to employee
+✓ salary change notifies manager chain
+✓ no salary history when salary unchanged
+✓ can get hierarchy
+✓ can get hierarchy with salary
+✓ can search by name
+✓ can search by salary
+✓ no salary change returns employees with no history
+✓ no salary change excludes recently updated
+✓ unauthenticated request is rejected
+
+PASS  Tests\Feature\PositionTest
+✓ can list positions
+✓ can create position
+✓ cannot create duplicate position
+✓ can update position
+✓ can delete position
+
+Tests: 30 passed (66 assertions)
+
+Postman Tests (Manual)
+
+Step 1 — Start the server
+
+php artisan serve
+
+Step 2 — Import the collection
+- Open Postman
+- Import `postman_collection.json` from the project root
+- Set the `base_url` variable to `http://127.0.0.1:8000`
+
+Step 3 — Login and get token
+- POST `/api/v1/login`
+- Body:
+```json
+{
+    "email": "admin@hr.com",
+    "password": "password123"
+}
+```
+- Copy the token from the response
+
+Step 4 — Add token to requests
+- On each request → Authorization tab → Bearer Token → paste token
+
+Step 5 — Test endpoints in order
+
+| # | Method | Endpoint | Expected |
+|---|--------|----------|----------|
+| 1 | POST | `/api/v1/register` | 201 + token |
+| 2 | POST | `/api/v1/login` | 200 + token |
+| 3 | GET | `/api/v1/employees` | 200 + list |
+| 4 | POST | `/api/v1/employees` | 201 + employee |
+| 5 | GET | `/api/v1/employees/1` | 200 + employee |
+| 6 | PUT | `/api/v1/employees/1` | 200 + updated |
+| 7 | GET | `/api/v1/employees/1/hierarchy` | 200 + names array |
+| 8 | GET | `/api/v1/employees/1/hierarchy-with-salary` | 200 + name:salary |
+| 9 | GET | `/api/v1/employees/no-salary-change/3` | 200 + list |
+| 10 | GET | `/api/v1/employees/export` | CSV download |
+| 11 | GET | `/api/v1/positions` | 200 + list |
+| 12 | POST | `/api/v1/logout` | 200 + message |
+
